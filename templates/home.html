@@ -1,0 +1,41 @@
+<!-- templates/home.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+    <h1>AI-Based Pirated Content Detection System</h1>
+    <p class="muted">
+        Upload original media as a content owner, submit suspicious files as a user,
+        compare them using fingerprints and similarity features, and review outcomes in admin.
+    </p>
+    <div style="margin-top:16px;">
+        {% if request.user.is_authenticated %}
+            <a class="btn" href="/dashboard/">Open Dashboard</a>
+        {% else %}
+            <a class="btn" href="/register/">Get Started</a>
+            <a class="btn secondary" href="/login/">Login</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h3>Total Originals</h3>
+        <h2>{{ total_originals }}</h2>
+    </div>
+    <div class="card">
+        <h3>Total Scans</h3>
+        <h2>{{ total_scans }}</h2>
+    </div>
+    <div class="card">
+        <h3>Flagged Scans</h3>
+        <h2>{{ flagged_scans }}</h2>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Supported modalities</h3>
+    <p class="muted">
+        Image, audio, video, document, and optional software-binary similarity.
+    </p>
+</div>
+{% endblock %}

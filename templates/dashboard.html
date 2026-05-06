@@ -1,0 +1,132 @@
+<!-- templates/dashboard.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+    <h1>Dashboard</h1>
+    <p class="muted">
+        Role: {{ profile.role }}{% if request.user.is_staff %} | Admin access enabled{% endif %}
+    </p>
+</div>
+
+<div class="grid">
+    {% if request.user.is_staff or profile.role == "OWNER" %}
+    <div class="card">
+        <h3>Upload original content</h3>
+        <form id="owner-upload-form" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ owner_form.as_p }}
+            <button class="btn" type="submit">Upload Original</button>
+        </form>
+        <div id="owner-upload-message" class="muted"></div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <h3>Check suspicious upload</h3>
+        <form id="scan-form" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ scan_form.as_p }}
+            <button class="btn secondary" type="submit">Scan File</button>
+        </form>
+        <div id="scan-message" class="muted"></div>
+    </div>
+</div>
+
+<div class="card result-box">
+    <h3>Latest scan result</h3>
+    <div id="scan-result">
+        <p class="muted">No scan submitted yet.</p>
+    </div>
+</div>
+
+{% if request.user.is_staff or profile.role == "OWNER" %}
+<div class="card">
+    <h3>My original assets</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Modality</th>
+                <th>Status</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for asset in owner_assets %}
+            <tr>
+                <td>{{ asset.title }}</td>
+                <td>{{ asset.modality }}</td>
+                <td>{{ asset.status }}</td>
+                <td>{{ asset.created_at }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">No originals uploaded yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3>My scan history</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Modality</th>
+                <th>Status</th>
+                <th>Verdict</th>
+                <th>Top match</th>
+                <th>Score %</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for scan in my_scans %}
+            <tr>
+                <td>#{{ scan.id }}</td>
+                <td>{{ scan.modality }}</td>
+                <td>{{ scan.status }}</td>
+                <td><span class="badge {{ scan.verdict }}">{{ scan.verdict }}</span></td>
+                <td>{% if scan.top_asset %}{{ scan.top_asset.title }}{% else %}-{% endif %}</td>
+                <td>{{ scan.top_score|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6">No scans yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if request.user.is_staff or profile.role == "OWNER" %}
+<div class="card">
+    <h3>Matches against my originals</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Uploader</th>
+                <th>Original</th>
+                <th>Verdict</th>
+                <th>Score</th>
+                <th>Admin label</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for hit in owner_hits %}
+            <tr>
+                <td>{{ hit.scan.user.username }}</td>
+                <td>{{ hit.asset.title }}</td>
+                <td><span class="badge {{ hit.verdict }}">{{ hit.verdict }}</span></td>
+                <td>{{ hit.score|floatformat:4 }}</td>
+                <td>{{ hit.admin_label }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5">No owner alerts yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="muted" style="margin-top:12px;">
+        Verify or correct flagged results in Django admin. That reviewed data is later used to train the classifier.
+    </p>
+</div>
+{% endif %}
+{% endblock %}

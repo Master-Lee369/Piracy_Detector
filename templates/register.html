@@ -1,0 +1,12 @@
+<!-- templates/register.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:720px; margin:0 auto;">
+    <h2>Create account</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn" type="submit">Register</button>
+    </form>
+</div>
+{% endblock %}
